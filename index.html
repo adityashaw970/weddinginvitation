@@ -288,6 +288,22 @@ footer .shubh{color:var(--gold-light);margin-bottom:.4rem}
   footer .nm{font-size:3.6rem}
   footer p{font-size:1.3rem}
 }
+
+/* ---------- mobile fit fixes ---------- */
+html,body{overflow-x:clip;max-width:100%}
+.arch{--aw:min(calc(100vw - 2 * var(--gl) - 8px),400px)}
+.scroll-box{width:min(calc(100vw - 72px),330px)}
+.paper-in{height:auto;min-height:320px;padding:44px 30px}
+.paper-in .vn{overflow-wrap:anywhere}
+@media (max-width:600px){
+  .arch{--aw:min(calc(100vw - 2 * max(20px,env(safe-area-inset-left,0px)) - 4px),420px);padding:4.4rem 1rem 2.3rem}
+  .arch .nm{font-size:clamp(3.2rem,16vw,4.2rem)}
+  .arch .par{font-size:1.15rem}
+  .arch .req{font-size:1.3rem}
+  .paper-in{height:auto;min-height:340px;padding:46px 26px}
+  .paper-in .big b{font-size:4.8rem}
+  .paper-in .vn{font-size:1.25rem}
+}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition-duration:.01ms!important}
   .js .rv{opacity:1;transform:none}
@@ -628,7 +644,9 @@ footer .shubh{color:var(--gold-light);margin-bottom:.4rem}
   book.addEventListener('click',openBook);
 
   /* ----- pull-to-reveal scroll ----- */
-  var paper=$('#paper'),tassel=$('#tassel'),box=$('#scrollBox'),MAXH=380;
+  var paper=$('#paper'),tassel=$('#tassel'),box=$('#scrollBox'),MAXH=380,inner=paper.firstElementChild;
+  function measure(){var m=inner.offsetHeight;if(m>0)MAXH=m}
+  function remeasure(){var was=h>0;measure();if(was){h=MAXH;paper.style.transition='none';paper.style.height=h+'px'}}
   var h=0,startY=0,startH=0,drag=false,moved=0;
   function setH(v,snap){
     h=Math.max(0,Math.min(MAXH,v));
@@ -637,6 +655,7 @@ footer .shubh{color:var(--gold-light);margin-bottom:.4rem}
     box.classList.toggle('open',h>MAXH*.15||(snap&&v>=MAXH));
   }
   tassel.addEventListener('pointerdown',function(e){
+    measure();
     drag=true;startY=e.clientY;startH=h;moved=0;
     try{tassel.setPointerCapture(e.pointerId)}catch(_){}
     tassel.classList.add('held');
@@ -655,8 +674,13 @@ footer .shubh{color:var(--gold-light);margin-bottom:.4rem}
   tassel.addEventListener('pointerup',release);
   tassel.addEventListener('pointercancel',release);
   tassel.addEventListener('keydown',function(ev){
-    if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();setH(h>MAXH/2?0:MAXH,true)}
+    if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();measure();setH(h>MAXH/2?0:MAXH,true)}
   });
+
+  measure();
+  window.addEventListener('resize',remeasure);
+  window.addEventListener('load',remeasure);
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(remeasure);
 
   /* ----- countdown + calendar ----- */
   var TARGET=new Date('2027-01-18T19:00:00+05:30').getTime();
